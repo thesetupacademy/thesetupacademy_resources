@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebMCP Demo</title>
+</head>
+<body>
+
+    <h1>WebMCP Demo</h1>
+    <p>Simple WebMCP tool registration example.</p>
+
+    <input id="name" type="text" placeholder="Enter your name">
+    <button onclick="sayHello()">Say Hello</button>
+
+    <p id="result"></p>
+    <p id="status">Initializing WebMCP...</p>
+
+    <script>
+        async function initializeWebMCP() {
+
+            const modelContext = document.modelContext;
+
+            if (!modelContext) {
+                document.getElementById("status").textContent =
+                    "WebMCP unavailable. Check Chrome version and flags.";
+                console.error("document.modelContext is unavailable");
+                return;
+            }
+
+            try {
+                await modelContext.registerTool({
+                    name: "say_hello",
+                    description: "Greets a user by their name",
+
+                    inputSchema: {
+                        type: "object",
+                        properties: {
+                            name: {
+                                type: "string",
+                                description: "Name of the user"
+                            }
+                        },
+                        required: ["name"]
+                    },
+
+                    execute: async ({ name }) => {
+                        return {
+                            greeting: `Hello ${name}! Welcome to WebMCP.`
+                        };
+                    }
+                });
+
+                document.getElementById("status").textContent =
+                    "WebMCP tool registered successfully!";
+
+                console.log("Registered tools:",
+                    await modelContext.getTools());
+
+            } catch (error) {
+                document.getElementById("status").textContent =
+                    "Registration failed: " + error.message;
+
+                console.error(error);
+            }
+        }
+
+        function sayHello() {
+            const name = document.getElementById("name").value;
+            document.getElementById("result").textContent =
+                `Hello ${name}!`;
+        }
+
+        initializeWebMCP();
+    </script>
+
+</body>
+</html>
